@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/*
+  Casa Borzoi — "Sousedská nástěnka"
+
+  Flat colour only — no gradient is used as decoration anywhere in this project.
+
+  The palette is sampled from the store photograph: the oxblood of the tiled
+  floor, the grass and acid of the packaging wall, cream paper, near-black ink.
+*/
+
+@theme {
+  --color-cream: #fbf6ec;
+  --color-ink: #1a1713;
+  --color-oxblood: #6b1f2a;
+  --color-grass: #2e9e43;
+  --color-acid: #f5e400;
+}
+
+/*
+  Type is set by role, not by naming a family at each call site. The values below
+  are the "Večerka" pairing:
+
+    display  Fifties Expanded SemiBold   wordmark, prices
+    head     Fifties Medium Bold         section headings
+    sub      Fifties Medium Reg Italic   subheads, item names (upright + weight
+                                         utilities override where needed)
+    body     TT Commons Regular          running text
+    label    Fifties Condensed Medium    small uppercase labels
+
+  To retune the whole page, change these five groups — nothing else references a
+  font family directly.
+*/
+:root {
+  /* CASA : BORZOI width ratio in this display cut, measured in-browser with the
+     tracking below applied. <Wordmark> uses it to set the two lines flush. */
+  --t-wm-ratio: 1.493;
+
+  --t-display-family: var(--font-fifties-exp);
+  --t-display-weight: 600;
+  --t-display-tracking: -0.02em;
+
+  --t-head-family: var(--font-fifties);
+  --t-head-weight: 700;
+  --t-head-tracking: -0.01em;
+
+  --t-sub-family: var(--font-fifties);
+  --t-sub-weight: 400;
+  --t-sub-style: italic;
+
+  --t-body-family: var(--font-commons);
+  --t-body-weight: 400;
+
+  --t-label-family: var(--font-fifties-cond);
+  --t-label-weight: 500;
+  --t-label-tracking: 0.12em;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-oxblood);
+    color: var(--color-cream);
+    font-family: var(--font-commons), system-ui, sans-serif;
+  }
+
+  /* currentColor rather than a fixed accent: this page moves across four
+     grounds (oxblood, grass, acid, cream). The focused element's own text
+     colour is already legible on whatever it sits on. */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* These live in the components layer so Tailwind utilities — normal-case,
+     leading-*, tracking-*, font-* — can still override them at the call site.
+     Unlayered rules would beat the utilities and silently win. */
+
+  .t-display {
+    font-family: var(--t-display-family), "Helvetica Neue", Arial, sans-serif;
+    font-weight: var(--t-display-weight);
+    letter-spacing: var(--t-display-tracking);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  /* Line-height 1 rather than tighter: Czech caps carry háčky and kroužky
+     (Ě, Ř, Ů, Ý) that overflow a tight line box and collide with the line
+     above, and these headings can wrap at narrow widths. <Wordmark> overrides
+     it to 0.78, since CASA / BORZOI has no diacritics to clear. */
+  .t-head {
+    font-family: var(--t-head-family), "Helvetica Neue", Arial, sans-serif;
+    font-weight: var(--t-head-weight);
+    letter-spacing: var(--t-head-tracking);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .t-sub {
+    font-family: var(--t-sub-family), "Helvetica Neue", Arial, sans-serif;
+    font-weight: var(--t-sub-weight);
+    font-style: var(--t-sub-style);
+    line-height: 1.08;
+  }
+
+  .t-body {
+    font-family: var(--t-body-family), system-ui, sans-serif;
+    font-weight: var(--t-body-weight);
+  }
+
+  .t-label {
+    font-family: var(--t-label-family), "Helvetica Neue", Arial, sans-serif;
+    font-weight: var(--t-label-weight);
+    letter-spacing: var(--t-label-tracking);
+    text-transform: uppercase;
+  }
+
+  /*
+    Opening animation (see components/IntroCover.tsx).
+
+    Hidden by default and shown only once the inline script in the layout has
+    added `.intro` to <html>. That script runs during parse, so the cover is
+    painted with the first frame rather than appearing after hydration — and if
+    JS is off, or the visitor prefers reduced motion, it never shows at all.
+  */
+  .intro-cover {
+    display: none;
+  }
+
+  html.intro .intro-cover {
+    display: block;
+  }
+
+  /* Hold the page still while the field is travelling. */
+  html.intro body {
+    overflow: hidden;
+  }
+}
